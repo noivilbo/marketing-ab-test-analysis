@@ -29,7 +29,7 @@ I analyzed the data with Python and double-checked the numbers in Excel.
 - **Unknown data source.** The dataset's author doesn't say if it is real or simulated. This project is a practice exercise in analysis, not proof about a real campaign.
 - **Small comparison group.** Only about 4% of people saw the PSA.
 - **Only purchases were measured.** There is no data on revenue, cost, or long-term effects.
-- **Random assignment is assumed.** The conclusion that the ad *caused* the increase only holds if people were assigned to each group at random. I can't verify that from the data.
+- **Hard to prove the ad caused it.** This only holds if people were put in each group at random. The data doesn't say how they were chosen.
 
 ## How I Checked My Work
 
@@ -115,6 +115,8 @@ marketing-ab-test-analysis/
 │   └── 01_ab_test_analysis.ipynb
 ├── excel/
 │   └── ab_test_excel_check.xlsx
+├── figures/
+│   └── conversion_by_group.png
 ├── .gitignore
 ├── LICENSE
 ├── README.md
