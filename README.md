@@ -1,33 +1,64 @@
-# Marketing A/B Test Analysis
+# Did the Ad Actually Work? A Simple A/B Test Analysis
 
-Did showing an advertisement increase conversion compared with a public service announcement (PSA), and was the experiment large enough to tell? A two-proportion z-test in Python, with power analysis and multiple-testing correction, reconciled independently in Excel.
+A company showed some people an **ad** and others a neutral **public service announcement (PSA)**. Did the ad lead to more purchases?
 
-## Result
+I analyzed the data with Python and double-checked the numbers in Excel.
 
-|                    | Users   | Conversions | Conversion rate |
-|--------------------|--------:|------------:|----------------:|
-| **ad** (treatment) | 564,577 | 14,423      | 2.55%           |
-| **psa** (control)  | 23,524  | 420         | 1.79%           |
+## The Answer
 
-![Conversion rate by group with 95% Wilson intervals](figures/conversion_by_group.png)
+**Yes. The ad worked.**
 
-- **Difference: +0.77 percentage points** (95% CI: 0.59 to 0.94 pp).
-- **Relative lift: +43%** (95% CI: +30% to +57%).
-- Two-proportion z-test: z = 7.37, p < 0.001. Cohen's h = 0.053 (small in standardized terms, meaningful for a conversion metric).
-- **Power:** the smallest effect detectable with 80% power is 0.26 pp (14% relative), about one third of the observed difference.
-- **By weekday of heaviest exposure (exploratory):** the difference is positive every day and significant after Holm correction on 5 of 7 (Mon, Tue, Wed, Fri, Sat). Thursday and Sunday are not significant, but each has only about 3,000 control users, so this is not evidence of no effect. Whether the effect actually varies is a separate question, answered by an interaction test rather than by comparing which days are significant: a likelihood-ratio test of group x segment gives p = 0.013 by weekday (6 df) and p = 0.013 by four bands of the day (3 df), so the data do suggest the effect is not uniform. Because these segments are post-assignment variables, that variation may reflect who is exposed when rather than a different effect of the ad, which makes it a hypothesis for a follow-up experiment.
-- **By hour of heaviest exposure (exploratory):** positive in 21 of 22 hours tested and significant after correction in only one (14:00), consistent with chance given 29 segment tests. Six hours with very few control conversions use Fisher's exact test instead of the z-test.
-- **Exposure (descriptive):** conversion rises steeply with the number of ads seen, and the gap between `ad` and `psa` is concentrated in the highest exposure quintile (9.8% vs 6.0%); in the lower quintiles the groups are close or reversed.
+|                     | People | Bought | Conversion rate |
+|---------------------|-------:|-------:|----------------:|
+| Saw the **ad**      | 564,577 | 14,423 | **2.55%** |
+| Saw the **PSA**     | 23,524  | 420    | **1.79%** |
 
-![Difference in conversion by day of heaviest exposure](figures/difference_by_day.png)
+- People who saw the ad bought **about 43% more often** than people who saw the PSA.
+- This is very unlikely to be luck. The sample was big enough to trust the result.
 
-The day, hour and exposure variables are all measured *after* users enter the experiment, so the treatment can affect them. These breakdowns are hypotheses for a follow-up experiment, not targeting rules and not clean subgroup effects.
+[Conversion rate: ad vs PSA](figures/conversion_by_group.png)
 
-**Conclusion:** the ad outperforms the PSA on conversion, and the evidence is strong for the overall effect. A causal reading assumes users were randomly assigned, which cannot be verified here.
+## What I Would Tell the Marketing Team
 
-## Excel reconciliation
+1. **Keep running the ad.** The improvement is real.
+2. **Don't create targeting rules** (like "only show ads on Mondays") from this data. When I split the results by day or hour, the groups became too small to be reliable.
+3. **Next step:** measure revenue and ad cost, not just purchases, to see if the ad is worth the money.
 
-`excel/ab_test_excel_check.xlsx` recomputes the test with spreadsheet formulas (`SUMIFS`, standard-error and z formulas) and compares each value with the notebook output. All checks match.
+## Things to Keep in Mind
+
+- **Unknown data source.** The dataset's author doesn't say if it is real or simulated. This project is a practice exercise in analysis, not proof about a real campaign.
+- **Small comparison group.** Only about 4% of people saw the PSA.
+- **Only purchases were measured.** There is no data on revenue, cost, or long-term effects.
+- **Random assignment is assumed.** The conclusion that the ad *caused* the increase only holds if people were assigned to each group at random. I can't verify that from the data.
+
+## How I Checked My Work
+
+I rebuilt the main calculation in Excel using plain formulas, then compared it with my Python results. Every number matched.
+
+You can see it in `excel/ab_test_excel_check.xlsx`.
+
+<details>
+<summary><b>Technical details</b> (for readers who want the statistics)</summary>
+
+### Main results
+
+- Difference in conversion rate: **+0.77 percentage points** (95% confidence interval: 0.59 to 0.94)
+- Relative lift: **+43%** (95% confidence interval: +30% to +57%)
+- Two-proportion z-test: z = 7.37, p < 0.001
+- Effect size (Cohen's h): 0.053, which is small in standardized terms but meaningful for a conversion rate
+
+### Was the test big enough? (Power analysis)
+
+- With 80% power, the smallest difference this test could detect is 0.26 percentage points (14% relative), about one third of the difference actually observed.
+- About 2,900 control users would have been enough. The test had 23,524.
+
+### Breakdowns (exploratory only)
+
+- **By weekday:** the ad did better every day. After correcting for multiple tests (Holm correction), 5 of 7 days were statistically significant. Thursday and Sunday were not, but each has only about 3,000 control users, so that is not evidence of "no effect".
+- **By hour:** the ad did better in 21 of 22 hours tested, but only one hour (14:00) was significant after correction. With 29 tests in total, that is about what chance alone would produce.
+- These breakdowns are ideas for a future experiment, not rules to act on.
+
+### Excel vs Python
 
 | Metric                | Excel              | Python             | Match |
 |-----------------------|-------------------:|-------------------:|:-----:|
@@ -38,56 +69,52 @@ The day, hour and exposure variables are all measured *after* users enter the ex
 | 95% CI (Wald)         | 0.5951% to 0.9434% | 0.5951% to 0.9434% | OK    |
 | Relative lift         | 43.09%             | 43.09%             | OK    |
 
-The notebook also reports an Agresti-Caffo interval from `statsmodels` (0.591 to 0.940 pp), which differs slightly from the Wald interval used in Excel (the Wald critical value is `NORMSINV(0.975)` in the sheet, matching the notebook). The interval for the relative lift uses the log-adjusted method from `statsmodels`.
+The notebook also reports an Agresti-Caffo interval from `statsmodels` (0.587 to 0.936 pp), which differs slightly from the Wald interval used in Excel.
 
-## Method
+### Method
 
-1. **Data checks** with assertions: valid group labels, binary outcome, no missing values, no user in both groups.
-2. **Main test:** pooled two-proportion z-test (by hand and with `statsmodels`), Wald and Agresti-Caffo intervals, relative lift with its interval, Cohen's h.
-3. **Power analysis:** minimum detectable effect at 80% power (`NormalIndPower`). A sample size computed from the observed effect is deliberately not reported, since it is circular.
-4. **Segments:** tests by weekday and hour of heaviest exposure, skipping segments with fewer than 30 users in either group, with Holm correction applied within each family. Fisher's exact test replaces the z-test where the expected control conversions are below 5.
-5. **Interaction test:** likelihood-ratio test of group x segment (weekday, and four bands of the day) in a logistic model, to check whether the effect varies at all.
-6. **Exposure (`total_ads`):** descriptive only, since it is measured after assignment and can be affected by the treatment.
+1. **Data checks:** valid group labels, yes/no outcome, no missing values, no user in both groups.
+2. **Main test:** two-proportion z-test (by hand and with `statsmodels`), confidence intervals, relative lift, Cohen's h.
+3. **Power analysis:** minimum detectable effect and required sample size.
+4. **Segments:** tests by weekday and hour, skipping groups with fewer than 30 users, with Holm correction applied within each family.
+5. **Ad exposure (`total_ads`):** described only, since it is measured after people are assigned and can be affected by the ad itself.
 
-## Limitations
+### Extra limitations
 
-- **Undocumented origin.** The dataset's author does not say whether it is real or simulated, so this is a methodological exercise, not evidence about a real campaign.
-- **Unknown planned split.** The allocation is about 96% `ad` and 4% `psa`, but the planned allocation is not documented, so a sample-ratio check was not possible.
-- **Post-assignment variables.** `most_ads_day`, `most_ads_hour` and `total_ads` are measured after users enter the experiment and can be affected by the treatment, so every segment and exposure comparison is descriptive.
-- **Strong imbalance.** The test is well powered overall, but segment-level results rest on small control samples; overnight hours have no control conversions, so their estimates are unstable.
-- **Multiple comparisons.** Holm correction is applied separately to weekdays (7 tests) and hours (22 tests), not across all 29, and the segment analysis was not pre-specified.
-- **One outcome only.** Conversion is measured, but not revenue, ad cost or long-term effects.
+- The planned split between groups isn't documented, so I couldn't check whether the split matches the plan.
+- Overnight hours have no control conversions, so those estimates are unstable.
+- Holm correction was applied separately to weekdays (7 tests) and hours (22 tests), not across all 29, and the segment analysis was not planned in advance.
 
-## How to reproduce
+</details>
+
+## How to Run It Yourself
 
 ```
 python -m venv .venv
+.venv\Scripts\activate          # Windows (cmd)
 pip install -r requirements.txt
 jupyter notebook
 ```
 
-Activate the environment first: `source .venv/bin/activate` on Linux/macOS, `.venv\Scripts\activate` on Windows (cmd) or `.venv\Scripts\Activate.ps1` on Windows (PowerShell).
-
-1. Download `marketing_AB.csv` from Kaggle and place it in `data/raw/`.
-2. Start Jupyter from the activated environment (`jupyter notebook`), open `notebooks/01_ab_test_analysis.ipynb` and run all cells. It writes three CSVs to `data/processed/` and two charts to `figures/`.
-3. Open `excel/ab_test_excel_check.xlsx` to see the reconciliation.
+1. Download `marketing_AB.csv` from [Kaggle](https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing) and place it in `data/raw/`.
+2. Open `notebooks/01_ab_test_analysis.ipynb` and run all cells. It saves three CSV files to `data/processed/`.
+3. Open `excel/ab_test_excel_check.xlsx` to see the Excel check.
 
 ## Dataset
 
-[Marketing A/B Testing](https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing) on Kaggle, listed under the CC0 (public domain) license. The raw file is not included in this repository.
+[Marketing A/B Testing](https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing) on Kaggle (CC0 public domain license). The raw file is not included in this repository.
 
-## Project structure
+## Project Structure
 
 ```
 marketing-ab-test-analysis/
 ├── data/
 │   ├── raw/                  # marketing_AB.csv (not tracked)
-│   └── processed/            # CSVs written by the notebook
+│   └── processed/            # CSVs created by the notebook
 ├── notebooks/
 │   └── 01_ab_test_analysis.ipynb
 ├── excel/
 │   └── ab_test_excel_check.xlsx
-├── figures/                  # charts written by the notebook
 ├── .gitignore
 ├── LICENSE
 ├── README.md
@@ -96,4 +123,4 @@ marketing-ab-test-analysis/
 
 ## Tools
 
-Python (pandas, numpy, matplotlib, statsmodels, scipy), Excel/LibreOffice (formulas and reconciliation).
+Python (pandas, numpy, matplotlib, statsmodels, scipy) and Excel/LibreOffice.
