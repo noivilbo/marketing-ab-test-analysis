@@ -16,7 +16,7 @@ I analyzed the data with Python and double-checked the numbers in Excel.
 - People who saw the ad bought **about 43% more often** than people who saw the PSA.
 - This is very unlikely to be luck. The sample was big enough to trust the result.
 
-[Conversion rate: ad vs PSA](figures/conversion_by_group.png)
+![Conversion rate: ad vs PSA](figures/conversion_by_group.png)
 
 ## What I Would Tell the Marketing Team
 
