@@ -1,28 +1,33 @@
-# Did the Ad Actually Work? A Simple A/B Test Analysis
+# Marketing A/B Test: Did the Ad Beat the PSA?
 
 A company showed some people an **ad** and others a neutral **public service announcement (PSA)**. Did the ad lead to more purchases?
 
 I analyzed the data with Python and double-checked the numbers in Excel.
 
+**Methods:** hypothesis test, confidence intervals, power analysis, multiple-test correction, Excel cross-check.
+
 ## The Answer
 
-**Yes. The ad worked.**
+**Yes. People who saw the ad bought more often than people who saw the PSA.**
 
 |                     | People | Bought | Conversion rate |
 |---------------------|-------:|-------:|----------------:|
 | Saw the **ad**      | 564,577 | 14,423 | **2.55%** |
 | Saw the **PSA**     | 23,524  | 420    | **1.79%** |
 
-- People who saw the ad bought **about 43% more often** than people who saw the PSA.
+- The ad group's conversion rate was **0.77 percentage points higher**. In everyday terms: **for every 130 people who saw the ad, about 1 extra person bought.**
+- That is a **43% relative increase**. The relative number sounds big because the starting rate is small, so keep the 0.77 points in mind too.
 - This is very unlikely to be luck. The sample was big enough to trust the result.
+- If people were put in each group at random, this supports keeping the ad while its cost is measured (see the notes below).
 
 ![Conversion rate: ad vs PSA](figures/conversion_by_group.png)
 
 ## What I Would Tell the Marketing Team
 
-1. **Keep running the ad.** The improvement is real.
-2. **Don't create targeting rules** (like "only show ads on Mondays") from this data. When I split the results by day or hour, the groups became too small to be reliable.
-3. **Next step:** measure revenue and ad cost, not just purchases, to see if the ad is worth the money.
+1. **Keep running the ad for now, and measure its cost.** The ad clearly lifts purchases, but this data cannot say whether it is worth the money.
+2. **Decide with a simple rule.** The ad pays off if each extra purchase is worth more than the cost of showing the ad to about 130 people.
+3. **Don't create targeting rules** (like "only show ads on Mondays") from this data. When I split the results by day or hour, the groups became too small to be reliable.
+4. **Next step:** collect revenue and ad cost, not just purchases.
 
 ## Things to Keep in Mind
 
@@ -69,6 +74,8 @@ You can see it in `excel/ab_test_excel_check.xlsx`.
 | 95% CI (Wald)         | 0.5951% to 0.9434% | 0.5951% to 0.9434% | OK    |
 | Relative lift         | 43.09%             | 43.09%             | OK    |
 
+The pooled standard error is used for the z-test. The confidence interval uses the unpooled standard error (about 0.089 percentage points), which is why the two do not line up one-to-one.
+
 The notebook also reports an Agresti-Caffo interval from `statsmodels` (0.587 to 0.936 pp), which differs slightly from the Wald interval used in Excel.
 
 ### Method
@@ -89,16 +96,25 @@ The notebook also reports an Agresti-Caffo interval from `statsmodels` (0.587 to
 
 ## How to Run It Yourself
 
-```
-python -m venv .venv
-.venv\Scripts\activate          # Windows (cmd)
-pip install -r requirements.txt
-jupyter notebook
-```
+1. Create and activate a virtual environment, then install the requirements:
 
-1. Download `marketing_AB.csv` from [Kaggle](https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing) and place it in `data/raw/`.
-2. Open `notebooks/01_ab_test_analysis.ipynb` and run all cells. It saves three CSV files to `data/processed/`.
-3. Open `excel/ab_test_excel_check.xlsx` to see the Excel check.
+   **Windows (cmd)**
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+
+   **macOS / Linux**
+   ```
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+2. Download `marketing_AB.csv` from [Kaggle](https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing) and place it in `data/raw/`.
+3. Start Jupyter (`jupyter notebook`), open `notebooks/01_ab_test_analysis.ipynb` and run all cells. It saves three CSV files to `data/processed/`.
+4. Open `excel/ab_test_excel_check.xlsx` to see the Excel check.
 
 ## Dataset
 
@@ -126,3 +142,7 @@ marketing-ab-test-analysis/
 ## Tools
 
 Python (pandas, numpy, matplotlib, statsmodels, scipy) and Excel/LibreOffice.
+
+## License
+
+The code in this repository is released under the MIT License (see `LICENSE`). The dataset is a separate work under CC0.
