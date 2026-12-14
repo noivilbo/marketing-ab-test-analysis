@@ -64,13 +64,14 @@ You can see it in `excel/ab_test_excel_check.xlsx`.
 ### Was the test big enough? (Power analysis)
 
 - With 80% power, the smallest difference this test could detect is 0.26 percentage points (14% relative), about one third of the difference actually observed.
-- About 2,900 control users would have been enough. The test had 23,524.
 
 ### Breakdowns (exploratory only)
 
 - **By weekday:** the ad did better every day. After correcting for multiple tests (Holm correction), 5 of 7 days were statistically significant. Thursday and Sunday were not, but each has only about 3,000 control users, so that is not evidence of "no effect".
 - **By hour:** the ad did better in 21 of 22 hours tested, but only one hour (14:00) was significant after correction. With 29 tests in total, that is about what chance alone would produce.
 - These breakdowns are ideas for a future experiment, not rules to act on.
+
+![Difference by day](figures/difference_by_day.png)
 
 ### Excel vs Python
 
@@ -141,7 +142,9 @@ marketing-ab-test-analysis/
 ├── excel/
 │   └── ab_test_excel_check.xlsx
 ├── figures/
-│   └── conversion_by_group.png
+│   ├── conversion_by_group.png
+│   ├── conversion_by_exposure.png
+│   └── difference_by_day.png
 ├── .gitignore
 ├── LICENSE
 ├── README.md
