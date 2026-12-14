@@ -22,6 +22,15 @@ I analyzed the data with Python and double-checked the numbers in Excel.
 
 ![Conversion rate: ad vs PSA](figures/conversion_by_group.png)
 
+
+## Who Drove the Difference?
+
+Most of the gain comes from people who saw many ads. Among those who saw the most ads (more than 33), **9.8%** of ad users bought versus **6.0%** of PSA users. For people who saw few ads, the two groups look about the same.
+
+![Conversion by exposure level](figures/conversion_by_exposure.png)
+
+Be careful: the number of ads a person saw is counted *after* they joined the test, so the ad itself can change it. This shows where the difference appears, not that showing more ads causes more purchases.
+
 ## What I Would Tell the Marketing Team
 
 1. **Keep running the ad for now, and measure its cost.** The ad clearly lifts purchases, but this data cannot say whether it is worth the money.
