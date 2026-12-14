@@ -22,10 +22,9 @@ I analyzed the data with Python and double-checked the numbers in Excel.
 
 ![Conversion rate: ad vs PSA](figures/conversion_by_group.png)
 
-
 ## Who Drove the Difference?
 
-Most of the gain comes from people who saw many ads. Among those who saw the most ads (more than 33), **9.8%** of ad users bought versus **6.0%** of PSA users. For people who saw few ads, the two groups look about the same.
+Almost all of the gain comes from people who saw many ads. Among those who saw the most ads (more than 33), **9.8%** of ad users bought versus **6.0%** of PSA users. For people who saw few ads, the two groups look about the same.
 
 ![Conversion by exposure level](figures/conversion_by_exposure.png)
 
@@ -37,6 +36,7 @@ Be careful: the number of ads a person saw is counted *after* they joined the te
 2. **Decide with a simple rule.** The ad pays off if each extra purchase is worth more than the cost of showing the ad to about 130 people.
 3. **Don't create targeting rules** (like "only show ads on Mondays") from this data. When I split the results by day or hour, the groups became too small to be reliable.
 4. **Next step:** collect revenue and ad cost, not just purchases.
+5. **Then test how often to show the ad.** Almost all of the gain appeared among people who saw many ads, but this experiment did not decide how many ads each person saw. A new test that randomly assigns the number of ads would show whether showing more ads really leads to more purchases.
 
 ## Things to Keep in Mind
 
@@ -47,9 +47,9 @@ Be careful: the number of ads a person saw is counted *after* they joined the te
 
 ## How I Checked My Work
 
-I rebuilt the main calculation in Excel using plain formulas, then compared it with my Python results. Every number matched.
+I rebuilt the main test and the results by day in Excel using plain formulas, then compared them with my Python results. Every number matched.
 
-You can see it in `excel/ab_test_excel_check.xlsx`.
+The Excel file starts from the summary table exported by the notebook, so it checks the calculations, not the data cleaning. You can see it in `excel/ab_test_excel_check.xlsx`.
 
 <details>
 <summary><b>Technical details</b> (for readers who want the statistics)</summary>
@@ -105,6 +105,8 @@ The notebook also reports an Agresti-Caffo interval from `statsmodels` (0.587 to
 </details>
 
 ## How to Run It Yourself
+
+Tested with Python 3.14.
 
 1. Create and activate a virtual environment, then install the requirements:
 
